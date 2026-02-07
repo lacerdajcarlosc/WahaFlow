@@ -54,23 +54,23 @@ Check versions:
 docker --version
 docker compose version
 
-## ▶️ How to Run
+▶️ How to Run
 
 In your WSL Ubuntu terminal, inside the project folder:
 
 docker compose up -d
 
 
-## To see logs:
+To see logs:
 
 docker compose logs -f
 
 
-## To stop everything:
+To stop everything:
 
 docker compose down
 
-## 🌐 Access URLs
+🌐 Access URLs
 
 WAHA API:
 👉 http://localhost:3000
@@ -96,7 +96,7 @@ Host: localhost
 Port: 6379
 Password: default
 
-## 🔗 WAHA + n8n Integration
+🔗 WAHA + n8n Integration
 
 WAHA is configured to send webhooks to n8n:
 
@@ -110,7 +110,7 @@ Every incoming WhatsApp message can trigger a n8n workflow
 
 You must create a Webhook node in n8n to receive these events
 
-## 💾 Persistent Volumes
+💾 Persistent Volumes
 
 Data is not lost when containers restart:
 
@@ -122,7 +122,7 @@ waha_media → WhatsApp media
 
 n8n_data → n8n data and workflows
 
-## 🛠️ Important Notes
+🛠️ Important Notes
 
 The project uses a dedicated Docker network: waha-network
 
@@ -130,7 +130,7 @@ All containers communicate using service names (e.g. postgres, redis, n8n)
 
 Even though Docker runs inside WSL (Ubuntu on Windows), all ports are exposed to localhost on Windows
 
-## 📄 docker-compose.yml
+📄 docker-compose.yml
 
 This project is based on a docker-compose.yml file that defines:
 
@@ -146,7 +146,7 @@ A dedicated bridge network
 
 Persistent volumes
 
-## 📌 Tip
+📌 Tip
 
 If you plan to use this in production, make sure to:
 
