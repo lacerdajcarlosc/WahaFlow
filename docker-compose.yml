@@ -1,0 +1,97 @@
+
+networks:
+  waha-network:
+    driver: bridge
+
+services:
+
+  redis:
+    image: redis:latest
+    platform: linux/amd64
+    command: redis-server --requirepass default --bind 0.0.0.0
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_USER: default
+      REDIS_PASSWORD: default
+    ports:
+      - "0.0.0.0:6379:6379"
+    networks:
+      - waha-network
+
+  postgres:
+    image: postgres:latest
+    platform: linux/amd64
+    environment:
+      POSTGRES_USER: default
+      POSTGRES_PASSWORD: default
+      POSTGRES_DB: default
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - waha-network
+
+  waha:
+    image: devlikeapro/waha:latest
+    platform: linux/amd64
+    environment:
+      REDIS_URL: "redis://default:default@redis:6379"
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: default
+      POSTGRES_PASSWORD: default
+      POSTGRES_DB: default  
+      WAHA_APPS_ENABLED: "true"
+
+      # Hooks
+      WHATSAPP_IGNORE_GROUP_MESSAGES: "true"
+      WHATSAPP_IGNORE_BROADCAST_MESSAGES: "true"
+      WHATSAPP_DEFAULT_ENGINE: GOWS
+      WHATSAPP_HOOK_EVENTS: message
+      WHATSAPP_HOOK_URL: "http://n8n:5678/webhook"
+           
+    volumes:
+      - waha_sessions:/app/.sessions
+      - waha_media:/app/.media
+    ports:
+      - "3000:3000"
+    networks:
+      - waha-network
+    extra_hosts:
+    - "host.docker.internal:host-gateway"
+
+
+  n8n:
+    image: n8nio/n8n:latest
+    platform: linux/amd64
+    environment:
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_HOST: postgres
+      DB_POSTGRESDB_PORT: 5432
+      DB_POSTGRESDB_DATABASE: default
+      DB_POSTGRESDB_USER: default
+      DB_POSTGRESDB_PASSWORD: default
+      N8N_BASIC_AUTH_ACTIVE: "true"
+      N8N_BASIC_AUTH_USER: admin
+      N8N_BASIC_AUTH_PASSWORD: admin
+      N8N_PROTOCOL: http
+      N8N_PORT: 5678
+      WEBHOOK_URL: http://n8n:5678/
+      N8N_HOST: n8n
+      GENERIC_TIMEZONE: America/Sao_Paulo
+      N8N_LOG_LEVEL: debug
+      N8N_COMMUNITY_PACKAGES_ALLOW_TOOL_USAGE: "true"
+    volumes:
+      - n8n_data:/home/node/.n8n
+    ports:
+      - "5678:5678"
+    networks:
+      - waha-network
+
+volumes:  
+  pgdata:
+  waha_sessions:
+  waha_media:
+  n8n_data:
